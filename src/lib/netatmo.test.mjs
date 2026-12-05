@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getNetatmoRooms } from "./netatmo.ts";
+import { roomNames } from "./room-names.ts";
 
 function mockNetatmo(topology, status) {
   return async (url, options) => {
@@ -10,6 +11,25 @@ function mockNetatmo(topology, status) {
     return Response.json({ body });
   };
 }
+
+test("matches the configured room names to Netatmo measurements", async () => {
+  const rooms = [
+    "Adam's room",
+    "Mary's room",
+    "Parents kingdom",
+    "Working room",
+    "Living room",
+    "Kitchen",
+    "Bathroom",
+    "Toilet",
+  ].map((name, index) => ({ id: String(index), name }));
+  const fetcher = mockNetatmo(
+    { homes: [{ id: "home-1", rooms: [...rooms].reverse() }] },
+    { home: { rooms: rooms.map((room, index) => ({ id: room.id, therm_measured_temperature: 20 + index })) } },
+  );
+  assert.deepEqual(await getNetatmoRooms("home-1", "test-token", roomNames, fetcher),
+    rooms.map((room, index) => ({ name: room.name, temperature: 20 + index, setpoint: null })));
+});
 
 test("maps room IDs, measurements, missing values and zero", async () => {
   const fetcher = mockNetatmo(

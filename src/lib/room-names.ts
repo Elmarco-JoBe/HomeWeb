@@ -1,12 +1,12 @@
 export const roomNames = [
-  "Obývák",
-  "Ložnice",
-  "Kuchyň",
-  "WC",
-  "Koupelna",
-  "Adam pokoj",
-  "Maru pokoj",
-  "Pracovna",
+  "Adam's room",
+  "Mary's room",
+  "Parents kingdom",
+  "Working room",
+  "Living room",
+  "Kitchen",
+  "Bathroom",
+  "Toilet",
 ] as const;
 
 export type RoomTemperature = {
