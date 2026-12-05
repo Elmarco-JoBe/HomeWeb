@@ -36,7 +36,7 @@ async function HeatingDashboard() {
                 HomeHeat Control
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance">
-                Ovladani rezimu vytapeni
+                Přehled vytápění
               </h1>
               <p className="mt-3 max-w-xs text-sm leading-6 text-muted">
                 Přihlášeno jako {typeof claims.email === "string" ? claims.email : "uživatel"}.
@@ -54,26 +54,10 @@ async function HeatingDashboard() {
         </section>
 
         <section className="rounded-[28px] border border-line/70 bg-brand px-5 py-5 text-white shadow-[0_24px_60px_rgba(29,64,51,0.28)]">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/70">
-            Synchronizace
+          <h2 className="text-lg font-semibold">Stav Raspberry Pi</h2>
+          <p className="mt-3 text-sm text-white/75">
+            Propojení s Raspberry Pi připravujeme. Stav zařízení zatím není k dispozici.
           </p>
-          <div className="mt-4 grid gap-3">
-            <div className="rounded-2xl bg-white/8 p-4 backdrop-blur-sm">
-              <p className="text-sm text-white/70">Pozadovany rezim</p>
-              <p className="mt-1 text-2xl font-semibold">Zatím nenastaven</p>
-            </div>
-            <div className="rounded-2xl bg-white/8 p-4 backdrop-blur-sm">
-              <p className="text-sm text-white/70">Aktivni rezim</p>
-              <p className="mt-1 text-2xl font-semibold">Bez potvrzení</p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-white/6 px-4 py-3 text-sm">
-            <span className="text-white/70">Posledni komunikace</span>
-            <span className="font-medium">Zatím žádná</span>
-          </div>
-          <div className="mt-3 rounded-2xl border border-white/10 bg-white/6 px-4 py-3 text-sm">
-            Raspberry Pi zatím není propojeno. Žádná změna nebyla odeslána ani potvrzena.
-          </div>
         </section>
 
         <section className="rounded-[28px] border border-line/70 bg-surface px-4 py-4 shadow-[0_14px_38px_rgba(30,36,31,0.06)]">

@@ -12,6 +12,9 @@
 .env*
 !.env.example
 
+# Live Pi controller contains credentials; scrub before tracking
+/Python_RPi/HeatingControl.py
+
 # Vercel
 .vercel
 

@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Aktuální verze HomeWebu
+
+Po přihlášení aplikace zatím zobrazuje pouze informaci o připravovaném propojení s Raspberry Pi. Stav zařízení ani ovládání vytápění zatím nejsou dostupné.
+
+Pro tuto verzi nastavte ve Vercelu `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pro správný Supabase projekt. Přihlášení používá existující účty Supabase Auth; veřejná registrace má zůstat vypnutá.
+
+Databázová migrace a nastavení pro stav Raspberry Pi nejsou pro tuto verzi potřeba; propojení se bude řešit samostatně.
+
 ## Getting Started
 
 First, run the development server:

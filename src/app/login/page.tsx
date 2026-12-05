@@ -9,7 +9,7 @@ export default function LoginPage() {
         </p>
         <h1 className="mt-3 text-3xl font-semibold">Přihlášení</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Přihlaste se ke vzdálenému ovládání vytápění.
+          Přihlaste se do aplikace pro správu vytápění.
         </p>
         <LoginForm />
       </section>
