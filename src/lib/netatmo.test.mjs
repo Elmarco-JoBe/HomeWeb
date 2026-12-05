@@ -15,7 +15,7 @@ function mockNetatmo(topology, status) {
 test("matches the configured room names to Netatmo measurements", async () => {
   const rooms = [
     "Adam's room",
-    "Mary's room",
+    "Mary’s room",
     "Parents kingdom",
     "Working room",
     "Living room",

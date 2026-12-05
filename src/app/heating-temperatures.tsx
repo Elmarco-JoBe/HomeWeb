@@ -1,0 +1,103 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Carousel } from "@/app/carousel";
+import { CollapsibleSection } from "@/app/collapsible-section";
+import { heatingSensorNames, type HeatingTemperature } from "@/lib/heating-temperatures";
+
+function isHeatingTemperatures(value: unknown): value is HeatingTemperature[] {
+  if (!Array.isArray(value) || value.length !== heatingSensorNames.length) return false;
+  const names = new Set<string>();
+  return value.every((reading: unknown) => {
+    if (!reading || typeof reading !== "object") return false;
+    const item = reading as Record<string, unknown>;
+    if (
+      typeof item.name !== "string" ||
+      !heatingSensorNames.some((name) => name === item.name) ||
+      names.has(item.name)
+    ) return false;
+    names.add(item.name);
+    return (item.temperature === null && item.measuredAt === null) ||
+      (typeof item.temperature === "number" && Number.isFinite(item.temperature) &&
+       typeof item.measuredAt === "string" && Number.isFinite(Date.parse(item.measuredAt)));
+  });
+}
+
+export function HeatingTemperatures() {
+  const [temperatures, setTemperatures] = useState<HeatingTemperature[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/influx/heating", { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) {
+          setTemperatures(null);
+          setError(response.status === 503
+            ? "InfluxDB není nakonfigurováno."
+            : "Teploty topného systému se nepodařilo načíst.");
+          return;
+        }
+        const payload: unknown = await response.json();
+        if (!payload || typeof payload !== "object" || !("temperatures" in payload) ||
+          !isHeatingTemperatures(payload.temperatures)) {
+          throw new Error("Neplatná odpověď serveru");
+        }
+        setTemperatures(payload.temperatures);
+        setError(null);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Teploty topného systému se nepodařilo načíst.", error);
+          setTemperatures(null);
+          setError("Teploty topného systému se nepodařilo načíst.");
+        }
+      }
+    }
+
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 300_000);
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  return (
+    <CollapsibleSection title="Topný systém">
+      <Carousel
+        itemKind="teploty"
+        items={heatingSensorNames.map((name) => {
+          const reading = temperatures?.find((item) => item.name === name);
+          const temperature = reading?.temperature == null
+            ? "--"
+            : reading.temperature.toLocaleString("cs-CZ", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+          return {
+            name,
+            content: (
+              <>
+                <p className="mt-2 text-4xl font-bold tracking-tight">{temperature} °C</p>
+                {reading?.measuredAt ? (
+                  <p className="mt-2 text-xs text-muted">
+                    Naměřeno: <time dateTime={reading.measuredAt}>
+                      {new Date(reading.measuredAt).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}
+                    </time>
+                  </p>
+                ) : temperatures && (
+                  <p className="mt-2 text-xs text-muted">Za posledních 7 dní nejsou data.</p>
+                )}
+              </>
+            ),
+          };
+        })}
+        label="Teploty topného systému"
+        status={error ? (
+          <p className="mt-3 px-1 text-xs text-danger" role="status">{error}</p>
+        ) : !temperatures ? (
+          <p className="mt-3 px-1 text-xs text-muted" role="status">Načítání teplot topného systému…</p>
+        ) : null}
+      />
+    </CollapsibleSection>
+  );
+}

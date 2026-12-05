@@ -1,6 +1,6 @@
 export const roomNames = [
   "Adam's room",
-  "Mary's room",
+  "Mary’s room",
   "Parents kingdom",
   "Working room",
   "Living room",

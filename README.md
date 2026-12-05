@@ -8,6 +8,12 @@ Ikona režimu vytápění zatím zobrazuje `---`, protože aktuální režim nen
 
 Přehled místností umožňuje přepínání tažením nebo navigačními tečkami. Místnosti se párují podle názvů v Netatmo, shodných s názvy v aplikaci. Údaje se obnovují každých pět minut a chybějící údaje se zobrazují jako `--`.
 
+Sekce teplot místností a topného systému lze sbalit kliknutím na jejich název a znovu rozbalit černým tlačítkem. Karusel topného systému zobrazuje teploty `TempAcuUpper`, `TempAcuBottom` a `TempSystemDirect`, obnovuje je každých pět minut a uvádí čas měření. Pokud pro dané čidlo nejsou v posledních sedmi dnech žádná data, zobrazí `--`.
+
+### Připojení InfluxDB Cloud
+
+Na serveru nastavte `INFLUX_URL` (HTTPS adresa InfluxDB Cloud), `INFLUX_ORG`, `INFLUX_BUCKET` a `INFLUX_TOKEN`. Pro HomeWeb vytvořte samostatný token pouze s právem číst příslušný bucket; token nevkládejte do zdrojových souborů ani do `NEXT_PUBLIC_*`. Přístup k API je povolen jen přihlášeným uživatelům. Aplikace načítá poslední hodnoty z měření `Heating` nebo ze stejnojmenných měření jednotlivých čidel; název čidla může být v měření, poli nebo hodnotě tagu. Nejednoznačné nebo neplatné údaje jsou považovány za chybu.
+
 ### Připojení Netatmo
 
 1. Zaregistrujte pro HomeWeb samostatnou aplikaci v [Netatmo Connect](https://dev.netatmo.com/) a jako redirect URI nastavte `https://<adresa-webu>/api/netatmo/callback` (pro místní vývoj lze použít `http://127.0.0.1:31849/api/netatmo/callback`). Aplikace při propojení požádá o oprávnění `read_thermostat` a `write_thermostat`; zápis je připravený pro budoucí použití, ovládání teplot zatím není implementováno. Stávající aplikaci a tokeny Raspberry Pi neměňte.

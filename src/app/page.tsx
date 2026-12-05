@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { HeatingModeStatus } from "@/app/heating-mode-status";
+import { HeatingTemperatures } from "@/app/heating-temperatures";
 import { RoomTemperatures } from "@/app/room-temperatures";
 import { SignOutButton } from "@/app/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
@@ -73,6 +74,7 @@ async function HeatingDashboard() {
         </header>
 
         <RoomTemperatures />
+        <HeatingTemperatures />
       </div>
     </main>
   );
