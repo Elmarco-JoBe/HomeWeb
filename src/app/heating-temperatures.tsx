@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Carousel } from "@/app/carousel";
 import { ChartIcon } from "@/app/chart-icon";
 import { CollapsibleSection } from "@/app/collapsible-section";
+import { HeatingHistory } from "@/app/heating-history";
 import { heatingSensorNames, type HeatingTemperature } from "@/lib/heating-temperatures";
 
 function isHeatingTemperatures(value: unknown): value is HeatingTemperature[] {
@@ -27,6 +28,7 @@ function isHeatingTemperatures(value: unknown): value is HeatingTemperature[] {
 export function HeatingTemperatures() {
   const [temperatures, setTemperatures] = useState<HeatingTemperature[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [historySensor, setHistorySensor] = useState<HeatingTemperature["name"] | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,15 +82,14 @@ export function HeatingTemperatures() {
               <>
                 <div className="mt-2 flex items-center gap-3">
                   <p className="text-4xl font-bold tracking-tight">{temperature} °C</p>
-                  <a
-                    aria-label={`Otevřít graf ${name} v Grafaně (nová karta)`}
+                  <button
+                    aria-label={`Zobrazit graf ${name}`}
                     className="grid h-11 w-11 place-items-center rounded-full text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                    href={`https://bednarhome.grafana.net/d/pef7hl9/details?from=now-24h&to=now&timezone=browser&refresh=5m&viewPanel=panel-${name === "TempSystemDirect" ? "2" : "1"}`}
-                    rel="noopener noreferrer"
-                    target="_blank"
+                    onClick={() => setHistorySensor(name)}
+                    type="button"
                   >
                     <ChartIcon />
-                  </a>
+                  </button>
                 </div>
                 {reading?.measuredAt ? (
                   <p className="mt-2 text-xs text-muted">
@@ -110,6 +111,7 @@ export function HeatingTemperatures() {
           <p className="mt-3 px-1 text-xs text-muted" role="status">Načítání teplot topného systému…</p>
         ) : null}
       />
+      {historySensor && <HeatingHistory name={historySensor} onClose={() => setHistorySensor(null)} />}
     </CollapsibleSection>
   );
 }

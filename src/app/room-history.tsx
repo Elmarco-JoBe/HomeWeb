@@ -107,7 +107,7 @@ export function RoomHistory({ room, onClose }: { room: string; onClose: () => vo
   return (
     <dialog
       aria-labelledby="room-history-title"
-      className="m-auto w-[min(94vw,42rem)] rounded-2xl bg-white p-5 text-foreground shadow-xl backdrop:bg-black/60 sm:p-6"
+      className="m-auto w-[min(94vw,42rem)] rounded-2xl bg-surface p-5 text-foreground shadow-xl backdrop:bg-black/60 sm:p-6"
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
