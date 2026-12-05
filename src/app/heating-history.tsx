@@ -9,7 +9,7 @@ export function HeatingHistory({ name, onClose }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = name === "TempSystemDirect" ? "panel-2" : "panel-1";
-  const query = "from=now-24h&to=now&timezone=browser&refresh=5m";
+  const query = "from=now-24h&to=now&timezone=browser&refresh=5m&orgId=1";
   const dashboardUrl = `https://bednarhome.grafana.net/d/pef7hl9/details?${query}&viewPanel=${panel}`;
   const embedUrl = `https://bednarhome.grafana.net/d-solo/pef7hl9/details?${query}&panelId=${panel}&theme=dark`;
 
