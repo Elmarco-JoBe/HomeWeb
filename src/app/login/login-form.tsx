@@ -14,7 +14,7 @@ export function LoginForm() {
         E-mail
         <input
           autoComplete="email"
-          className="min-h-12 rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="min-h-12 rounded-xl border border-line bg-white px-4 text-base text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
           id="email"
           name="email"
           required
@@ -25,7 +25,7 @@ export function LoginForm() {
         Heslo
         <input
           autoComplete="current-password"
-          className="min-h-12 rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="min-h-12 rounded-xl border border-line bg-white px-4 text-base text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
           id="password"
           name="password"
           required
@@ -38,7 +38,7 @@ export function LoginForm() {
         </p>
       )}
       <button
-        className="min-h-12 rounded-xl bg-brand px-5 font-semibold text-white transition hover:bg-brand-strong disabled:cursor-wait disabled:opacity-60"
+        className="min-h-12 rounded-xl bg-brand px-5 font-semibold text-white transition hover:bg-brand-strong disabled:cursor-wait disabled:opacity-60 dark:text-background"
         disabled={pending}
         type="submit"
       >

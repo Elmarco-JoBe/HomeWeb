@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/actions/auth";
+import { HeatingModeStatus } from "@/app/heating-mode-status";
+import { RoomTemperatures } from "@/app/room-temperatures";
+import { SignOutButton } from "@/app/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
 
 export default function Home() {
@@ -29,43 +31,48 @@ async function HeatingDashboard() {
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.72),_transparent_38%),linear-gradient(180deg,_var(--background)_0%,_#e7dcc8_100%)] px-4 py-5 text-foreground sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-8">
-        <section className="rounded-[28px] border border-line/70 bg-surface px-5 py-5 shadow-[0_18px_50px_rgba(41,89,72,0.10)]">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">
-                HomeHeat Control
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance">
-                Přehled vytápění
-              </h1>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-muted">
-                Přihlášeno jako {typeof claims.email === "string" ? claims.email : "uživatel"}.
-              </p>
-            </div>
-            <form action={signOut}>
-              <button
-                className="min-h-10 rounded-lg border border-line px-3 text-sm font-medium text-muted transition hover:bg-surface-strong"
-                type="submit"
+        <header className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-label="Raspberry Pi: propojení se připravuje"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-brand"
+              role="img"
+              title="Raspberry Pi: propojení se připravuje"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.75"
+                viewBox="0 0 24 24"
               >
-                Odhlásit
-              </button>
-            </form>
+                <path d="M12 7c-1-2-3-3-5-3 0 2 1 4 3 5M12 7c1-2 3-3 5-3 0 2-1 4-3 5" />
+                <circle cx="8" cy="11" r="2" />
+                <circle cx="12" cy="11" r="2" />
+                <circle cx="16" cy="11" r="2" />
+                <circle cx="10" cy="15" r="2" />
+                <circle cx="14" cy="15" r="2" />
+                <path d="M10 19c.6.7 1.3 1 2 1s1.4-.3 2-1" />
+              </svg>
+            </span>
+            <span
+              className="rounded bg-surface px-1.5 py-0.5 text-sm font-semibold text-danger"
+              title="Žádná data z Raspberry Pi"
+            >
+              <span className="sr-only">Žádná data z Raspberry Pi</span>
+              <span aria-hidden="true">---</span>
+            </span>
           </div>
-        </section>
+          <HeatingModeStatus mode={null} />
+          <div className="justify-self-end">
+            <SignOutButton />
+          </div>
+        </header>
 
-        <section className="rounded-[28px] border border-line/70 bg-brand px-5 py-5 text-white shadow-[0_24px_60px_rgba(29,64,51,0.28)]">
-          <h2 className="text-lg font-semibold">Stav Raspberry Pi</h2>
-          <p className="mt-3 text-sm text-white/75">
-            Propojení s Raspberry Pi připravujeme. Stav zařízení zatím není k dispozici.
-          </p>
-        </section>
-
-        <section className="rounded-[28px] border border-line/70 bg-surface px-4 py-4 shadow-[0_14px_38px_rgba(30,36,31,0.06)]">
-          <h2 className="px-1 text-lg font-semibold">Režimy vytápění</h2>
-          <p className="mt-2 px-1 text-sm leading-6 text-muted">
-            Ovládání zpřístupníme až po potvrzení režimů a bezpečného chování Raspberry Pi.
-          </p>
-        </section>
+        <RoomTemperatures />
       </div>
     </main>
   );

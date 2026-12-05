@@ -2,7 +2,21 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Aktuální verze HomeWebu
 
-Po přihlášení aplikace zatím zobrazuje pouze informaci o připravovaném propojení s Raspberry Pi. Stav zařízení ani ovládání vytápění zatím nejsou dostupné.
+Po přihlášení aplikace zobrazuje ikonu připravovaného propojení s Raspberry Pi a červené `---`, protože zatím nebyla přijata žádná data. Stav zařízení ani ovládání vytápění zatím nejsou dostupné; ikona zatím nemá žádnou funkci.
+
+Ikona režimu vytápění zatím zobrazuje `---`, protože aktuální režim není známý. Po propojení je připravena zobrazit režimy AUTO, ALL ON, ALL OFF, LOW TEMP a STOVE.
+
+Přehled místností umožňuje přepínání tažením nebo navigačními tečkami. Místnosti se párují podle názvů v Netatmo, shodných s názvy v aplikaci. Údaje se obnovují každých pět minut a chybějící údaje se zobrazují jako `--`.
+
+### Připojení Netatmo
+
+1. Zaregistrujte pro HomeWeb samostatnou aplikaci v [Netatmo Connect](https://dev.netatmo.com/) a jako redirect URI nastavte `https://<adresa-webu>/api/netatmo/callback` (pro místní vývoj lze použít `http://127.0.0.1:31849/api/netatmo/callback`). Aplikace při propojení požádá o oprávnění `read_thermostat` a `write_thermostat`; zápis je připravený pro budoucí použití, ovládání teplot zatím není implementováno. Stávající aplikaci a tokeny Raspberry Pi neměňte.
+2. V Supabase použijte migraci `20261205183000_create_netatmo_credentials.sql`. Tabulka je chráněná RLS a přístupná pouze serverové roli `service_role`.
+3. Na serveru nastavte `NETATMO_CLIENT_ID`, `NETATMO_CLIENT_SECRET`, `NETATMO_REDIRECT_URI`, `NETATMO_HOME_ID` (ID domácnosti z Netatmo), `NETATMO_CONNECT_USER_ID` (UUID povoleného uživatele Supabase) a `SUPABASE_SECRET_KEY`, vedle již používané `NEXT_PUBLIC_SUPABASE_URL`. Redirect URI musí přesně odpovídat registrované adrese. Tajné hodnoty neukládejte do repozitáře ani do `NEXT_PUBLIC_*`.
+4. Přihlaste se jako povolený uživatel a v panelu teplot zvolte „Připojit Netatmo“. V Netatmo potvrďte přístup. Tokeny se uloží na serveru a automaticky obnovují. Připojený účet slouží všem přihlášeným uživatelům aplikace.
+
+Při zrušení oprávnění nebo ztrátě obnovovacího tokenu je potřeba účet připojit znovu. Migrace se sama nespouští; bez konfigurace zůstávají teploty nedostupné.
+Pokud už byl HomeWeb propojen pouze pro čtení, je nutné jej po změně oprávnění znovu autorizovat.
 
 Pro tuto verzi nastavte ve Vercelu `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pro správný Supabase projekt. Přihlášení používá existující účty Supabase Auth; veřejná registrace má zůstat vypnutá.
 
