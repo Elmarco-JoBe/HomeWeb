@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Carousel } from "@/app/carousel";
+import { ChartIcon } from "@/app/chart-icon";
 import { CollapsibleSection } from "@/app/collapsible-section";
+import { RoomHistory } from "@/app/room-history";
+import { RoomSetpointDialog } from "@/app/room-setpoint-dialog";
 import { roomNames as rooms, type RoomTemperature } from "@/lib/room-names";
 
 function isRoomTemperatures(value: unknown): value is RoomTemperature[] {
@@ -22,6 +25,10 @@ function formatTemperature(value: number | null | undefined) {
 export function RoomTemperatures() {
   const [temperatures, setTemperatures] = useState<RoomTemperature[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [historyRoom, setHistoryRoom] = useState<string | null>(null);
+  const [setpointRoom, setSetpointRoom] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,7 +62,7 @@ export function RoomTemperatures() {
       controller.abort();
       window.clearInterval(interval);
     };
-  }, []);
+  }, [refreshVersion]);
 
   return (
     <CollapsibleSection title="Teploty místností">
@@ -68,7 +75,7 @@ export function RoomTemperatures() {
           return {
             name: room,
             content: (
-              <p className="mt-2 flex items-baseline gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="sr-only">
                   Aktuální teplota: {temperature === "--" ? "nedostupná" : `${temperature} stupňů`},
                   požadovaná teplota: {setpoint === "--" ? "nedostupná" : `${setpoint} stupňů`}.
@@ -79,7 +86,25 @@ export function RoomTemperatures() {
                 <span aria-hidden="true" className="text-lg text-muted">
                   / {setpoint} °C
                 </span>
-              </p>
+                <button
+                  aria-label={`Zobrazit graf teploty místnosti ${room}`}
+                  className="grid h-11 w-11 place-items-center rounded-full text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  onClick={() => setHistoryRoom(room)}
+                  type="button"
+                >
+                  <ChartIcon />
+                </button>
+                <button
+                  aria-label={`Nastavit teplotu místnosti ${room}`}
+                  className="grid h-11 w-11 place-items-center rounded-full text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  onClick={() => { setSavedMessage(null); setSetpointRoom(room); }}
+                  type="button"
+                >
+                  <svg aria-hidden="true" fill="none" height="22" viewBox="0 0 24 24" width="22">
+                    <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0ZM11 10v7m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                  </svg>
+                </button>
+              </div>
             ),
           };
         })}
@@ -91,6 +116,19 @@ export function RoomTemperatures() {
           </p>
         )}
       />
+      {savedMessage && <p className="mt-2 px-1 text-sm text-muted" role="status">{savedMessage}</p>}
+      {historyRoom && <RoomHistory onClose={() => setHistoryRoom(null)} room={historyRoom} />}
+      {setpointRoom && (
+        <RoomSetpointDialog
+          currentSetpoint={temperatures.find((item) => item.name === setpointRoom)?.setpoint ?? null}
+          onClose={() => setSetpointRoom(null)}
+          onSaved={() => {
+            setSavedMessage(`Netatmo přijalo požadavek pro ${setpointRoom}. Změna se může projevit se zpožděním.`);
+            setRefreshVersion((version) => version + 1);
+          }}
+          room={setpointRoom}
+        />
+      )}
     </CollapsibleSection>
   );
 }

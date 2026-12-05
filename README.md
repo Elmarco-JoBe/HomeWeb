@@ -8,7 +8,13 @@ Ikona režimu vytápění zatím zobrazuje `---`, protože aktuální režim nen
 
 Přehled místností umožňuje přepínání tažením nebo navigačními tečkami. Místnosti se párují podle názvů v Netatmo, shodných s názvy v aplikaci. Údaje se obnovují každých pět minut a chybějící údaje se zobrazují jako `--`.
 
+Ikona grafu u místnosti otevře historii teplot z Netatmo za posledních 24 hodin v půlhodinových intervalech. Chybějící měření se v grafu nepřemosťují. Ikony u teplot topení otevírají příslušný panel Grafany za posledních 24 hodin v nové kartě; přístup k němu může vyžadovat přihlášení do Grafany. Horní a dolní teplota akumulace otevírají společný panel.
+
+Ikona teploměru u místnosti umožňuje nastavit manuální požadovanou teplotu od 5 do 30 °C po 0,5 °C a čas ukončení nejvýše za 7 dní (výchozí je jedna hodina). Změna se odešle až tlačítkem OK; zrušení nic nezapisuje. Ovládání je dostupné všem přihlášeným uživatelům a vyžaduje oprávnění Netatmo `write_thermostat`. Netatmo potvrzuje přijetí příkazu; změna stavu zařízení se může projevit se zpožděním. Pokud potvrzení selže nebo vyprší čas, před opakováním zkontrolujte stav v Netatmo.
+
 Sekce teplot místností a topného systému lze sbalit kliknutím na jejich název a znovu rozbalit černým tlačítkem. Karusel topného systému zobrazuje teploty `TempAcuUpper`, `TempAcuBottom` a `TempSystemDirect`, obnovuje je každých pět minut a uvádí čas měření. Pokud pro dané čidlo nejsou v posledních sedmi dnech žádná data, zobrazí `--`.
+
+Sekce počasí zobrazuje teplotu, vlhkost a rychlost větru z modelových dat [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); údaje se obnovují každých pět minut. Výchozí lokalitou je Liberec. Pro jinou lokalitu nastavte společně serverové proměnné `WEATHER_LOCATION` (zobrazovaný název), `WEATHER_LATITUDE` a `WEATHER_LONGITUDE` (desetinné souřadnice s tečkou). Tyto souřadnice se při dotazu odesílají službě Open-Meteo. Její bezplatné API je určeno pro nekomerční použití a má omezení počtu dotazů.
 
 ### Připojení InfluxDB Cloud
 
@@ -16,7 +22,7 @@ Na serveru nastavte `INFLUX_URL` (HTTPS adresa InfluxDB Cloud), `INFLUX_ORG`, `I
 
 ### Připojení Netatmo
 
-1. Zaregistrujte pro HomeWeb samostatnou aplikaci v [Netatmo Connect](https://dev.netatmo.com/) a jako redirect URI nastavte `https://<adresa-webu>/api/netatmo/callback` (pro místní vývoj lze použít `http://127.0.0.1:31849/api/netatmo/callback`). Aplikace při propojení požádá o oprávnění `read_thermostat` a `write_thermostat`; zápis je připravený pro budoucí použití, ovládání teplot zatím není implementováno. Stávající aplikaci a tokeny Raspberry Pi neměňte.
+1. Zaregistrujte pro HomeWeb samostatnou aplikaci v [Netatmo Connect](https://dev.netatmo.com/) a jako redirect URI nastavte `https://<adresa-webu>/api/netatmo/callback` (pro místní vývoj lze použít `http://127.0.0.1:31849/api/netatmo/callback`). Aplikace při propojení požádá o oprávnění `read_thermostat` a `write_thermostat`; zápis je potřeba pro manuální nastavení teplot místností. Stávající aplikaci a tokeny Raspberry Pi neměňte.
 2. V Supabase použijte migraci `20261205183000_create_netatmo_credentials.sql`. Tabulka je chráněná RLS a přístupná pouze serverové roli `service_role`.
 3. Na serveru nastavte `NETATMO_CLIENT_ID`, `NETATMO_CLIENT_SECRET`, `NETATMO_REDIRECT_URI`, `NETATMO_HOME_ID` (ID domácnosti z Netatmo), `NETATMO_CONNECT_USER_ID` (UUID povoleného uživatele Supabase) a `SUPABASE_SECRET_KEY`, vedle již používané `NEXT_PUBLIC_SUPABASE_URL`. Redirect URI musí přesně odpovídat registrované adrese. Tajné hodnoty neukládejte do repozitáře ani do `NEXT_PUBLIC_*`.
 4. Přihlaste se jako povolený uživatel a v panelu teplot zvolte „Připojit Netatmo“. V Netatmo potvrďte přístup. Tokeny se uloží na serveru a automaticky obnovují. Připojený účet slouží všem přihlášeným uživatelům aplikace.

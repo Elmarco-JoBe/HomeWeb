@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Carousel } from "@/app/carousel";
+import { ChartIcon } from "@/app/chart-icon";
 import { CollapsibleSection } from "@/app/collapsible-section";
 import { heatingSensorNames, type HeatingTemperature } from "@/lib/heating-temperatures";
 
@@ -77,7 +78,18 @@ export function HeatingTemperatures() {
             name,
             content: (
               <>
-                <p className="mt-2 text-4xl font-bold tracking-tight">{temperature} °C</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <p className="text-4xl font-bold tracking-tight">{temperature} °C</p>
+                  <a
+                    aria-label={`Otevřít graf ${name} v Grafaně (nová karta)`}
+                    className="grid h-11 w-11 place-items-center rounded-full text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    href={`https://bednarhome.grafana.net/d/pef7hl9/details?from=now-24h&to=now&timezone=browser&refresh=5m&viewPanel=panel-${name === "TempSystemDirect" ? "2" : "1"}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <ChartIcon />
+                  </a>
+                </div>
                 {reading?.measuredAt ? (
                   <p className="mt-2 text-xs text-muted">
                     Naměřeno: <time dateTime={reading.measuredAt}>

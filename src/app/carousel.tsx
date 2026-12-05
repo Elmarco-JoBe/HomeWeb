@@ -45,6 +45,7 @@ export function Carousel({
         {items.map((item, index) => (
           <div
             aria-hidden={index !== activeItem}
+            inert={index !== activeItem}
             className="relative w-full shrink-0 snap-start px-1"
             key={item.name}
           >

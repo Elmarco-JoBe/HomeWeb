@@ -4,6 +4,7 @@ import { HeatingModeStatus } from "@/app/heating-mode-status";
 import { HeatingTemperatures } from "@/app/heating-temperatures";
 import { RoomTemperatures } from "@/app/room-temperatures";
 import { SignOutButton } from "@/app/sign-out-button";
+import { WeatherSection } from "@/app/weather";
 import { createClient } from "@/lib/supabase/server";
 
 export default function Home() {
@@ -75,6 +76,7 @@ async function HeatingDashboard() {
 
         <RoomTemperatures />
         <HeatingTemperatures />
+        <WeatherSection />
       </div>
     </main>
   );
