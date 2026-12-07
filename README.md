@@ -32,7 +32,11 @@ Pokud už byl HomeWeb propojen pouze pro čtení, je nutné jej po změně oprá
 
 Pro tuto verzi nastavte ve Vercelu `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pro správný Supabase projekt. Přihlášení používá existující účty Supabase Auth; veřejná registrace má zůstat vypnutá.
 
-Databázová migrace a nastavení pro stav Raspberry Pi nejsou pro tuto verzi potřeba; propojení se bude řešit samostatně.
+### Přijímač stavu Raspberry Pi
+
+Přijímač `POST /api/pi/status` ukládá čtyři stavy zařízení a čas přijetí do tabulky `heating_state`; nic na Raspberry neovládá. V Supabase je před použitím potřeba aplikovat migraci `20261020120000_create_heating_state.sql`. Čtení stavu přes `GET /api/pi/status` vyžaduje přihlášení do HomeWebu; ikona Raspberry na dashboardu zatím zůstává bez funkce.
+
+Na serveru nastavte `HOMEWEB_PI_STATUS_TOKEN` jako náhodný token se 64 hexadecimálními znaky. Stejnou hodnotu nastavte jako proměnnou prostředí procesu na Raspberry; neukládejte ji do zdrojových souborů ani do `NEXT_PUBLIC_*`. Pi odesílá JSON s booleovskými hodnotami `heatPump`, `pumpHeatPump`, `pumpSystem` a `auxHeater` a hlavičkou `Authorization: Bearer <token>`. Server také vyžaduje `NEXT_PUBLIC_SUPABASE_URL` a `SUPABASE_SECRET_KEY`. Změna serverových proměnných ve Vercelu vyžaduje nové nasazení.
 
 ## Getting Started
 
