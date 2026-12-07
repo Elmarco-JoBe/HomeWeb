@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Aktuální verze HomeWebu
 
-Po přihlášení aplikace zobrazuje ikonu připravovaného propojení s Raspberry Pi a červené `---`, protože zatím nebyla přijata žádná data. Stav zařízení ani ovládání vytápění zatím nejsou dostupné; ikona zatím nemá žádnou funkci.
+Po přihlášení ikona Raspberry Pi zobrazuje stav příjmu dat. Online znamená, že poslední zpráva byla přijata před méně než třemi minutami; nejde o přímou kontrolu dostupnosti zařízení. Sekce Stav výstupů zobrazuje poslední přijaté hodnoty a čas přijetí, i když Raspberry přestane odesílat. Údaje se obnovují přibližně každých 15 sekund. Ovládání výstupů není dostupné.
 
 Ikona režimu vytápění zatím zobrazuje `---`, protože aktuální režim není známý. Po propojení je připravena zobrazit režimy AUTO, ALL ON, ALL OFF, LOW TEMP a STOVE.
 
@@ -34,7 +34,7 @@ Pro tuto verzi nastavte ve Vercelu `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUP
 
 ### Přijímač stavu Raspberry Pi
 
-Přijímač `POST /api/pi/status` ukládá čtyři stavy zařízení a čas přijetí do tabulky `heating_state`; nic na Raspberry neovládá. V Supabase je před použitím potřeba aplikovat migraci `20261020120000_create_heating_state.sql`. Čtení stavu přes `GET /api/pi/status` vyžaduje přihlášení do HomeWebu; ikona Raspberry na dashboardu zatím zůstává bez funkce.
+Přijímač `POST /api/pi/status` ukládá čtyři stavy zařízení a čas přijetí do tabulky `heating_state`; nic na Raspberry neovládá. V Supabase je před použitím potřeba aplikovat migraci `20261020120000_create_heating_state.sql`. Čtení stavu přes `GET /api/pi/status` vyžaduje přihlášení do HomeWebu.
 
 Na serveru nastavte `HOMEWEB_PI_STATUS_TOKEN` jako náhodný token se 64 hexadecimálními znaky. Stejnou hodnotu nastavte jako proměnnou prostředí procesu na Raspberry; neukládejte ji do zdrojových souborů ani do `NEXT_PUBLIC_*`. Pi odesílá JSON s booleovskými hodnotami `heatPump`, `pumpHeatPump`, `pumpSystem` a `auxHeater` a hlavičkou `Authorization: Bearer <token>`. Server také vyžaduje `NEXT_PUBLIC_SUPABASE_URL` a `SUPABASE_SECRET_KEY`. Změna serverových proměnných ve Vercelu vyžaduje nové nasazení.
 
