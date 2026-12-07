@@ -37,6 +37,9 @@ export function RaspberryStatusProvider({ children }: { children: ReactNode }) {
     let active = true;
     let nextRefresh: number | undefined;
     let controller: AbortController | undefined;
+    const clock = window.setInterval(() => {
+      setState((previous) => ({ ...previous, now: Date.now() }));
+    }, 1_000);
 
     async function refresh() {
       controller = new AbortController();
@@ -67,6 +70,7 @@ export function RaspberryStatusProvider({ children }: { children: ReactNode }) {
       active = false;
       controller?.abort();
       window.clearTimeout(nextRefresh);
+      window.clearInterval(clock);
     };
   }, []);
 
@@ -76,12 +80,15 @@ export function RaspberryStatusProvider({ children }: { children: ReactNode }) {
 export function RaspberryStatusIndicator() {
   const { status, loading, error, now } = useContext(StatusContext);
   const age = status ? now - Date.parse(status.lastSeenAt) : Number.POSITIVE_INFINITY;
-  const online = !error && age >= -60_000 && age < 180_000;
-  const label = loading ? "Načítám" : error ? "Chyba" : !status ? "Bez dat" : online ? "Online" : "Offline";
+  const validAge = status !== null && now > 0 && age >= -60_000;
+  const online = !error && validAge && age <= 300_000;
+  const label = !validAge ? "--" : age > 300_000 ? ">5m" : `${Math.max(0, Math.floor(age / 1_000))} s`;
+  const description = loading ? "načítání stavu" : error ? `chyba načítání, poslední příjem ${label}` :
+    !validAge ? "čas posledního příjmu není dostupný" : `poslední příjem ${label}, ${online ? "OK" : "timeout"}`;
 
   return (
-    <div className="flex min-w-0 items-center gap-2" role="status" aria-label={`Raspberry Pi: ${label}`}>
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-brand">
+    <div className="flex min-w-0 items-center gap-2" role="img" aria-label={`Raspberry Pi: ${description}`} title={`Raspberry Pi: ${description}`}>
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface ${online ? "text-ok" : "text-danger"}`}>
         <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
           <path d="M12 7c-1-2-3-3-5-3 0 2 1 4 3 5M12 7c1-2 3-3 5-3 0 2-1 4-3 5" />
           <circle cx="8" cy="11" r="2" /><circle cx="12" cy="11" r="2" /><circle cx="16" cy="11" r="2" />
@@ -89,7 +96,7 @@ export function RaspberryStatusIndicator() {
           <path d="M10 19c.6.7 1.3 1 2 1s1.4-.3 2-1" />
         </svg>
       </span>
-      <span className={`rounded bg-surface px-1.5 py-0.5 text-xs font-semibold ${online ? "text-ok" : "text-danger"}`}>
+      <span aria-hidden="true" className="rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground">
         {label}
       </span>
     </div>
@@ -120,7 +127,14 @@ export function RaspberryOutputs() {
               {outputs.map(({ key, label }) => (
                 <div className="flex items-center justify-between gap-4 py-2" key={key}>
                   <dt className="text-sm">{label}</dt>
-                  <dd className="text-sm font-semibold">{status[key] ? "Zapnuto" : "Vypnuto"}</dd>
+                  <dd>
+                    <span className={`inline-flex min-w-14 justify-center rounded-full border px-3 py-1 text-xs font-bold ${
+                      status[key] ? "border-ok bg-ok/10 text-ok" : "border-danger bg-danger/10 text-danger"
+                    }`}>
+                      <span aria-hidden="true">{status[key] ? "ON" : "OFF"}</span>
+                      <span className="sr-only">{status[key] ? "Zapnuto" : "Vypnuto"}</span>
+                    </span>
+                  </dd>
                 </div>
               ))}
             </dl>

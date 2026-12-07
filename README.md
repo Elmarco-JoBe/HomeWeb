@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Aktuální verze HomeWebu
 
-Po přihlášení ikona Raspberry Pi zobrazuje stav příjmu dat. Online znamená, že poslední zpráva byla přijata před méně než třemi minutami; nejde o přímou kontrolu dostupnosti zařízení. Sekce Stav výstupů zobrazuje poslední přijaté hodnoty a čas přijetí, i když Raspberry přestane odesílat. Údaje se obnovují přibližně každých 15 sekund. Ovládání výstupů není dostupné.
+Po přihlášení ikona Raspberry Pi zobrazuje stav příjmu dat: zelená znamená poslední příjem nejvýše před pěti minutami, červená označuje starší data, chybějící údaje nebo chybu načítání. Vedle ikony se zobrazuje počet sekund od posledního příjmu, po pěti minutách `>5m`. Nejde o přímou kontrolu dostupnosti zařízení. Sekce Stav výstupů zobrazuje poslední přijaté hodnoty (zelené ON pro sepnutý a červené OFF pro vypnutý výstup) a čas přijetí, i když Raspberry přestane odesílat. Údaje se obnovují přibližně každých 15 sekund. Ovládání výstupů není dostupné.
 
 Ikona režimu vytápění zatím zobrazuje `---`, protože aktuální režim není známý. Po propojení je připravena zobrazit režimy AUTO, ALL ON, ALL OFF, LOW TEMP a STOVE.
 
