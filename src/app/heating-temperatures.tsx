@@ -67,8 +67,17 @@ export function HeatingTemperatures() {
     };
   }, []);
 
+  const summary = (["TempAcuUpper", "TempAcuBottom"] as const).map((name) => {
+    const temperature = temperatures?.find((item) => item.name === name)?.temperature;
+    return temperature == null ? "-- °C" : `${temperature.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} °C`;
+  }).join(" | ");
+
   return (
-    <CollapsibleSection title="Topný systém">
+    <CollapsibleSection section="heating" title="Topení" summary={
+      <span title={error ?? "Akumulační nádrž nahoře | dole"}>
+        {summary}{error && <span className="ml-1" aria-label={error}>!</span>}
+      </span>
+    }>
       <Carousel
         itemKind="teploty"
         items={heatingSensorNames.map((name) => {

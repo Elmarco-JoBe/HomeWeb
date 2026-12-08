@@ -64,8 +64,18 @@ export function RoomTemperatures() {
     };
   }, [refreshVersion]);
 
+  const summaryRooms = ["Living room", "Mary’s room", "Adam's room"];
+  const summary = summaryRooms.map((room) => {
+    const temperature = temperatures.find((item) => item.name === room)?.temperature;
+    return temperature == null ? "-- °C" : `${temperature.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} °C`;
+  }).join(" | ");
+
   return (
-    <CollapsibleSection title="Teploty místností">
+    <CollapsibleSection section="rooms" title="Místnosti" summary={
+      <span title={error ?? "Living room | Mary’s room | Adam's room"}>
+        {summary}{error && <span className="ml-1" aria-label={error}>!</span>}
+      </span>
+    }>
       <Carousel
         itemKind="místnosti"
         items={rooms.map((room) => {

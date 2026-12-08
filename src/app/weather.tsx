@@ -60,7 +60,12 @@ export function WeatherSection() {
   }, []);
 
   return (
-    <CollapsibleSection title="Počasí">
+    <CollapsibleSection section="weather" title="Počasí" summary={
+      <span title={error ?? "Venkovní teplota | vlhkost"}>
+        {weather ? `${weather.temperature.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} °C | ${formatNumber(weather.humidity, 0)} %` : "-- °C | -- %"}
+        {error && <span className="ml-1" aria-label={error}>!</span>}
+      </span>
+    }>
       {weather ? (
         <div className="mt-4 px-1">
           <p className="text-sm text-muted">{weather.location} (modelový odhad)</p>

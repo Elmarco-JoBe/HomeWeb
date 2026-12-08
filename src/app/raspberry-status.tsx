@@ -110,11 +110,32 @@ const outputs: { key: keyof Omit<PiStatus, "lastSeenAt">; label: string }[] = [
   { key: "auxHeater", label: "Přídavné topení" },
 ];
 
+function OutputBadge({ value, label, compact = false }: { value: boolean | null; label: string; compact?: boolean }) {
+  const description = value === null ? "bez dat" : value ? "zapnuto" : "vypnuto";
+  return (
+    <span
+      aria-label={`${label}: ${description}`}
+      className={`inline-flex justify-center rounded-full border text-xs font-bold ${
+        compact ? "min-w-8 px-1 py-0.5" : "min-w-14 px-3 py-1"
+      } ${value === null ? "border-line text-muted" : value ? "border-ok bg-ok/10 text-ok" : "border-danger bg-danger/10 text-danger"}`}
+      role="img"
+      title={`${label}: ${description}`}
+    >
+      {value === null ? "--" : value ? "ON" : "OFF"}
+    </span>
+  );
+}
+
 export function RaspberryOutputs() {
   const { status, loading, error } = useContext(StatusContext);
 
   return (
-    <CollapsibleSection title="Stav výstupů">
+    <CollapsibleSection section="outputs" title="Výstupy" summary={
+      <span className="inline-flex flex-wrap justify-end gap-1">
+        {outputs.map(({ key, label }) => <OutputBadge compact key={key} label={label} value={status?.[key] ?? null} />)}
+        {error && <span aria-label="Stav Raspberry Pi se nepodařilo načíst." title="Stav Raspberry Pi se nepodařilo načíst.">!</span>}
+      </span>
+    }>
       <div className="mt-4 px-1">
         {status ? (
           <>
@@ -128,12 +149,7 @@ export function RaspberryOutputs() {
                 <div className="flex items-center justify-between gap-4 py-2" key={key}>
                   <dt className="text-sm">{label}</dt>
                   <dd>
-                    <span className={`inline-flex min-w-14 justify-center rounded-full border px-3 py-1 text-xs font-bold ${
-                      status[key] ? "border-ok bg-ok/10 text-ok" : "border-danger bg-danger/10 text-danger"
-                    }`}>
-                      <span aria-hidden="true">{status[key] ? "ON" : "OFF"}</span>
-                      <span className="sr-only">{status[key] ? "Zapnuto" : "Vypnuto"}</span>
-                    </span>
+                    <OutputBadge label={label} value={status[key]} />
                   </dd>
                 </div>
               ))}

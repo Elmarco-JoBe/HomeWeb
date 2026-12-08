@@ -68,8 +68,8 @@ test("shows on and off badges for the received outputs, but none without data", 
   assert.equal((html.match(/border-danger bg-danger\/10 text-danger/g) ?? []).length, 2);
   assert.equal((html.match(/>ON</g) ?? []).length, 2);
   assert.equal((html.match(/>OFF</g) ?? []).length, 2);
-  assert.equal((html.match(/>Zapnuto</g) ?? []).length, 2);
-  assert.equal((html.match(/>Vypnuto</g) ?? []).length, 2);
+  assert.equal((html.match(/: zapnuto"/g) ?? []).length, 4);
+  assert.equal((html.match(/: vypnuto"/g) ?? []).length, 4);
   const empty = renderStatus({ component: "RaspberryOutputs" });
   assert.doesNotMatch(empty, />ON<|>OFF</);
   assert.match(empty, /Zatím nebyla přijata žádná data/);

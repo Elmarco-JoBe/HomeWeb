@@ -4,6 +4,7 @@ import { HeatingModeStatus } from "@/app/heating-mode-status";
 import { HeatingTemperatures } from "@/app/heating-temperatures";
 import { RaspberryStatusProvider, RaspberryStatusIndicator, RaspberryOutputs } from "@/app/raspberry-status";
 import { RoomTemperatures } from "@/app/room-temperatures";
+import { SectionPreferencesProvider } from "@/app/section-preferences";
 import { SignOutButton } from "@/app/sign-out-button";
 import { WeatherSection } from "@/app/weather";
 import { createClient } from "@/lib/supabase/server";
@@ -43,10 +44,12 @@ async function HeatingDashboard() {
             </div>
           </header>
 
-          <RoomTemperatures />
-          <HeatingTemperatures />
-          <WeatherSection />
-          <RaspberryOutputs />
+          <SectionPreferencesProvider>
+            <RoomTemperatures />
+            <HeatingTemperatures />
+            <RaspberryOutputs />
+            <WeatherSection />
+          </SectionPreferencesProvider>
         </div>
       </RaspberryStatusProvider>
     </main>
