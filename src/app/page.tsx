@@ -38,7 +38,7 @@ async function HeatingDashboard() {
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-8">
           <header className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
             <RaspberryStatusIndicator />
-            <HeatingModeStatus mode={null} />
+            <HeatingModeStatus />
             <div className="justify-self-end">
               <SignOutButton />
             </div>

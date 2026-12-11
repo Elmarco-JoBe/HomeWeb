@@ -1,5 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isCommandId, isHeatingMode } from "@/lib/heating-mode";
+import { hasValidPiToken, isPiTokenConfigured } from "@/lib/pi-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,6 +9,8 @@ type RelayStatus = {
   pumpHeatPump: boolean;
   pumpSystem: boolean;
   auxHeater: boolean;
+  mode?: "AUTO" | "ALL ON";
+  commandId?: string;
 };
 
 function isRelayStatus(payload: unknown): payload is RelayStatus {
@@ -18,21 +21,8 @@ function isRelayStatus(payload: unknown): payload is RelayStatus {
   const value = payload as Record<string, unknown>;
   return ["heatPump", "pumpHeatPump", "pumpSystem", "auxHeater"].every(
     (key) => typeof value[key] === "boolean",
-  );
-}
-
-function hasValidPiToken(request: Request): boolean {
-  const expectedToken = process.env.HOMEWEB_PI_STATUS_TOKEN;
-  const authorization = request.headers.get("authorization");
-  const match = authorization?.match(/^Bearer\s+(.+)$/i);
-
-  if (!expectedToken || !/^[0-9a-f]{64}$/i.test(expectedToken) || !match) {
-    return false;
-  }
-
-  const expected = Buffer.from(expectedToken);
-  const provided = Buffer.from(match[1]);
-  return expected.length === provided.length && timingSafeEqual(expected, provided);
+  ) && (value.mode === undefined && value.commandId === undefined ||
+    isHeatingMode(value.mode) && isCommandId(value.commandId));
 }
 
 export async function GET() {
@@ -71,8 +61,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const expectedToken = process.env.HOMEWEB_PI_STATUS_TOKEN;
-  if (!expectedToken || !/^[0-9a-f]{64}$/i.test(expectedToken)) {
+  if (!isPiTokenConfigured()) {
     console.error("Raspberry Pi: token není nakonfigurován.");
     return NextResponse.json({ error: "Pi reporting is not configured" }, { status: 503 });
   }
@@ -101,6 +90,8 @@ export async function POST(request: Request) {
         pump_heat_pump_on: payload.pumpHeatPump,
         pump_system_on: payload.pumpSystem,
         aux_heater_on: payload.auxHeater,
+        applied_mode: payload.mode ?? null,
+        applied_command_id: payload.commandId ?? null,
         last_seen_at: new Date().toISOString(),
       },
       { onConflict: "id" },

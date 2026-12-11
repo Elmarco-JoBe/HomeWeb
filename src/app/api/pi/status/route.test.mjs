@@ -16,6 +16,16 @@ function setup({ authenticated = true, fail = false, throwError = false } = {}) 
   mod.paths = Module._nodeModulePaths(path.dirname(filename));
   const nativeRequire = mod.require.bind(mod);
   mod.require = (id) => {
+    if (id === "@/lib/heating-mode" || id === "@/lib/pi-auth") {
+      const sourceFile = path.resolve("src", "lib", id.endsWith("pi-auth") ? "pi-auth.ts" : "heating-mode.ts");
+      const helper = new Module(sourceFile);
+      helper.filename = sourceFile;
+      helper.paths = Module._nodeModulePaths(path.dirname(sourceFile));
+      helper._compile(ts.transpileModule(fs.readFileSync(sourceFile, "utf8"), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS },
+      }).outputText, sourceFile);
+      return helper.exports;
+    }
     if (id === "@/lib/supabase/server") return {
       createClient: async () => ({
         auth: { getClaims: async () => ({ data: authenticated ? { claims: { sub: "user" } } : null, error: null }) },
@@ -63,6 +73,8 @@ test("requires a configured token, rejects unauthorized and invalid requests", a
     assert.equal((await api.post(request(valid, "Bearer wrong"))).status, 401);
     assert.equal((await api.post(request("{"))).status, 400);
     assert.equal((await api.post(request({ ...valid, heatPump: 1 }))).status, 400);
+    assert.equal((await api.post(request({ ...valid, mode: "AUTO" }))).status, 400);
+    assert.equal((await api.post(request({ ...valid, mode: "ALL OFF", commandId: "7bf282bc-21a1-44db-a942-6a55226816ac" }))).status, 400);
     assert.equal(api.written(), null);
   } finally {
     if (oldToken === undefined) delete process.env.HOMEWEB_PI_STATUS_TOKEN;
@@ -86,9 +98,14 @@ test("saves the reported states and reports database errors", async () => {
     const written = api.written();
     assert.deepEqual({ ...written, last_seen_at: null }, {
       id: 1, heat_pump_on: true, pump_heat_pump_on: false, pump_system_on: true, aux_heater_on: false, last_seen_at: null,
+      applied_mode: null, applied_command_id: null,
     });
     assert.ok(Date.parse(written.last_seen_at) >= before);
     assert.ok(Date.parse(written.last_seen_at) <= Date.now());
+    const commandId = "7bf282bc-21a1-44db-a942-6a55226816ac";
+    assert.equal((await api.post(request({ ...valid, mode: "ALL ON", commandId }))).status, 200);
+    assert.equal(api.written().applied_mode, "ALL ON");
+    assert.equal(api.written().applied_command_id, commandId);
     assert.equal((await setup({ fail: true }).post(request(valid))).status, 500);
     assert.equal((await setup({ throwError: true }).post(request(valid))).status, 500);
   } finally {
