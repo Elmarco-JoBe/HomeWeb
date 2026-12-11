@@ -74,7 +74,7 @@ test("requires a configured token, rejects unauthorized and invalid requests", a
     assert.equal((await api.post(request("{"))).status, 400);
     assert.equal((await api.post(request({ ...valid, heatPump: 1 }))).status, 400);
     assert.equal((await api.post(request({ ...valid, mode: "AUTO" }))).status, 400);
-    assert.equal((await api.post(request({ ...valid, mode: "ALL OFF", commandId: "7bf282bc-21a1-44db-a942-6a55226816ac" }))).status, 400);
+    assert.equal((await api.post(request({ ...valid, mode: "LOW TEMP", commandId: "7bf282bc-21a1-44db-a942-6a55226816ac" }))).status, 400);
     assert.equal(api.written(), null);
   } finally {
     if (oldToken === undefined) delete process.env.HOMEWEB_PI_STATUS_TOKEN;
@@ -103,9 +103,11 @@ test("saves the reported states and reports database errors", async () => {
     assert.ok(Date.parse(written.last_seen_at) >= before);
     assert.ok(Date.parse(written.last_seen_at) <= Date.now());
     const commandId = "7bf282bc-21a1-44db-a942-6a55226816ac";
-    assert.equal((await api.post(request({ ...valid, mode: "ALL ON", commandId }))).status, 200);
-    assert.equal(api.written().applied_mode, "ALL ON");
-    assert.equal(api.written().applied_command_id, commandId);
+    for (const mode of ["ALL ON", "ALL OFF", "KAMNA"]) {
+      assert.equal((await api.post(request({ ...valid, mode, commandId }))).status, 200);
+      assert.equal(api.written().applied_mode, mode);
+      assert.equal(api.written().applied_command_id, commandId);
+    }
     assert.equal((await setup({ fail: true }).post(request(valid))).status, 500);
     assert.equal((await setup({ throwError: true }).post(request(valid))).status, 500);
   } finally {

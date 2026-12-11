@@ -53,6 +53,11 @@ test("offers only implemented modes and explains auxiliary heating", () => {
   const html = render();
   assert.match(html, /value="AUTO"/);
   assert.match(html, /value="ALL ON"/);
-  assert.doesNotMatch(html, /value="ALL OFF"|value="LOW TEMP"|value="STOVE"/);
-  assert.match(html, /pomocné topení vypnuté/);
+  assert.match(html, /value="ALL OFF"/);
+  assert.match(html, /value="KAMNA"/);
+  assert.doesNotMatch(html, /value="LOW TEMP"|value="STOVE"/);
+  assert.match(render({ desiredMode: "ALL ON", appliedMode: "ALL ON" }), /pomocné topení vypnuté/);
+  assert.match(render({ desiredMode: "ALL OFF", appliedMode: "ALL OFF" }), /všechny výstupy vypnuté/i);
+  assert.match(render({ desiredMode: "KAMNA", appliedMode: "KAMNA" }), /při výpadku Netatma je zapnuté/);
+  assert.match(html, /Po restartu Raspberry/);
 });

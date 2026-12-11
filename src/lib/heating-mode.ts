@@ -1,7 +1,7 @@
-export type HeatingMode = "AUTO" | "ALL ON";
+export type HeatingMode = "AUTO" | "ALL ON" | "ALL OFF" | "KAMNA";
 
 export function isHeatingMode(value: unknown): value is HeatingMode {
-  return value === "AUTO" || value === "ALL ON";
+  return value === "AUTO" || value === "ALL ON" || value === "ALL OFF" || value === "KAMNA";
 }
 
 export function isCommandId(value: unknown): value is string {

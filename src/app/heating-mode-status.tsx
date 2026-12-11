@@ -153,8 +153,17 @@ export function HeatingModeStatus() {
           >
             <option value="AUTO">AUTO – automatické řízení</option>
             <option value="ALL ON">ALL ON – tepelné čerpadlo a obě čerpadla zapnuta</option>
+            <option value="ALL OFF">ALL OFF – všechny výstupy vypnuté</option>
+            <option value="KAMNA">KAMNA – automaticky pouze systémové čerpadlo</option>
           </select>
-          <p className="mt-2 text-sm text-muted">V režimu ALL ON je pomocné topení vypnuté. Příkaz se uplatní až po přijetí Raspberry.</p>
+          <p className="mt-2 text-sm text-muted">
+            {selected === "ALL OFF" ? "Všechny výstupy zůstanou vypnuté i při výpadku Netatma." :
+              selected === "KAMNA" ? "Systémové čerpadlo se řídí jako v AUTO; při výpadku Netatma je zapnuté. Ostatní výstupy jsou vypnuté." :
+                selected === "ALL ON" ? "Tepelné čerpadlo a obě čerpadla jsou zapnuté, pomocné topení vypnuté." :
+                  "Výstupy se řídí automaticky podle požadavků a teplot."}
+            {" "}Příkaz se uplatní až po přijetí Raspberry.
+          </p>
+          <p className="mt-2 text-sm text-muted">Po restartu Raspberry se do načtení režimu zapne tepelné čerpadlo i obě čerpadla.</p>
           {loadError && <p className="mt-4 text-sm text-danger" role="alert">{loadError}</p>}
           {saveError && <p className="mt-4 text-sm text-danger" role="alert">{saveError}</p>}
           <div className="mt-6 flex justify-end gap-3">

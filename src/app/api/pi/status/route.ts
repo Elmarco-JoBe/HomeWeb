@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isCommandId, isHeatingMode } from "@/lib/heating-mode";
+import { isCommandId, isHeatingMode, type HeatingMode } from "@/lib/heating-mode";
 import { hasValidPiToken, isPiTokenConfigured } from "@/lib/pi-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ type RelayStatus = {
   pumpHeatPump: boolean;
   pumpSystem: boolean;
   auxHeater: boolean;
-  mode?: "AUTO" | "ALL ON";
+  mode?: HeatingMode;
   commandId?: string;
 };
 

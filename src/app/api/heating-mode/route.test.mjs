@@ -78,7 +78,7 @@ test("requires a user and same-origin JSON, and rejects unsupported modes", asyn
   assert.equal((await api.browser.PUT(write({ mode: "AUTO" }, { origin: "https://evil.example" }))).status, 403);
   assert.equal((await api.browser.PUT(write({ mode: "AUTO" }, { contentType: "text/plain" }))).status, 403);
   assert.equal((await api.browser.PUT(write("{"))).status, 400);
-  for (const mode of ["ALL OFF", "LOW TEMP", null, 1]) {
+  for (const mode of ["LOW TEMP", "STOVE", null, 1]) {
     assert.equal((await api.browser.PUT(write({ mode }))).status, 400);
   }
   assert.equal(api.writes(), 0);
@@ -107,6 +107,16 @@ test("stores a unique command, separates desired and applied, and protects Pi re
     });
     const second = await api.browser.PUT(write({ mode: "AUTO" }));
     assert.notEqual((await second.json()).commandId, originalId);
+    for (const mode of ["ALL OFF", "KAMNA"]) {
+      const updated = await api.browser.PUT(write({ mode }));
+      assert.equal(updated.status, 200);
+      const { commandId: updatedId } = await updated.json();
+      assert.deepEqual(await (await api.pi.GET(piRequest())).json(), { mode, commandId: updatedId });
+      api.setApplied({ applied_mode: mode, applied_command_id: updatedId, last_seen_at: "2026-12-11T12:00:00Z" });
+      const status = await (await api.browser.GET()).json();
+      assert.equal(status.appliedMode, mode);
+      assert.equal(status.appliedCommandId, updatedId);
+    }
     api.setApplied(null);
     assert.equal((await api.browser.GET()).status, 200);
   } finally {
